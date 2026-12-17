@@ -21,10 +21,11 @@ describe('#startServer', () => {
 
   describe('When server starts', () => {
     test('Should start up server as expected', async () => {
-      await startServerImport.startServer()
+      const server = await startServerImport.startServer()
 
       expect(createServerSpy).toHaveBeenCalled()
       expect(hapiServerSpy).toHaveBeenCalled()
+      await server.stop({ timeout: 0 })
     })
   })
 
@@ -34,6 +35,23 @@ describe('#startServer', () => {
 
       await expect(startServerImport.startServer()).rejects.toThrow(
         'Server failed to start'
+      )
+    })
+
+    test('Should log the failure and rethrow the same error when start rejects', async () => {
+      const error = new Error('start failed')
+      const logger = { error: vi.fn(), info: vi.fn() }
+      createServerSpy.mockResolvedValue({
+        start: vi.fn().mockRejectedValue(error),
+        logger
+      })
+
+      await expect(startServerImport.startServer()).rejects.toBe(error)
+      expect(logger.error).toHaveBeenCalledWith(
+        { err: error },
+        expect.stringContaining(
+          '[SERVICE-LIFECYCLE][SERVER][startServer][FAILURE]'
+        )
       )
     })
   })

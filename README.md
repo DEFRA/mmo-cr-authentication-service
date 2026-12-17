@@ -203,3 +203,35 @@ information providers in the public sector to license the use and re-use of thei
 licence.
 
 It is designed to encourage use and re-use of information freely and flexibly, with only a few conditions.
+
+## Logging
+
+Every JS file logs through `src/common/helpers/logging/trace-log.js` (`logInfo`, `logWarn`, `logDebug`,
+`logError`), which writes bracketed messages: `[JOURNEY][REFERENCE][ENTITY][JS_FUNCTION][MESSAGE][extra...]`, for
+example:
+
+```js
+logDebug({
+  journey: 'AUTHENTICATION',
+  entity: 'TOKEN-VALIDATION',
+  fn: 'validate',
+  message: 'SUCCESS',
+  data: { statusCode: 200 }
+})
+// [AUTHENTICATION][TOKEN-VALIDATION][validate][SUCCESS][{"statusCode":200}]
+```
+
+Journey, entity and message tokens are free-form literal strings chosen per function (upper-kebab-case
+recommended). The `REFERENCE` token is omitted when unknown.
+
+Never log tokens, authorisation codes, secrets, Authorization headers, JWT claims, user ids, emails or request
+bodies. See [ADR 0002](docs/adr/0002-structured-traceable-log-message-format.md).
+
+Messages are made safe from CDP's log obfuscation, so they reach OpenSearch intact
+([ADR 0003](docs/adr/0003-cdp-safe-log-messages.md)):
+
+- Avoid these words in tokens and data keys: `user`, `name`, `address`, `street`, `postcode`, `pass`, `card`,
+  `registration`, `driving`, `passport` and `birth`.
+- Values we cannot rename are de-vowelled where CDP would mask them (`USER_CREATED` becomes `USR_CREATED`).
+- Email addresses and UK phone numbers are redacted.
+- MongoDB driver errors are logged with their name and code only.

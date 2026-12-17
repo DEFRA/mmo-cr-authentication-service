@@ -1,6 +1,7 @@
 import Joi from 'joi'
 import { getStubIdentity } from '#/services/ValidateToken.js'
 import { failAction } from '#/common/helpers/fail-action.js'
+import { logDebug } from '#/common/helpers/logging/trace-log.js'
 
 export const validate = {
   method: 'POST',
@@ -20,6 +21,15 @@ export const validate = {
     if (requestId) {
       response.header('x-cdp-request-id', requestId)
     }
+
+    logDebug({
+      journey: 'AUTHENTICATION',
+      entity: 'TOKEN-VALIDATION',
+      fn: 'validate',
+      message: 'SUCCESS',
+      data: { statusCode: 200, stub: true },
+      logger: request.logger
+    })
 
     return response
   }
