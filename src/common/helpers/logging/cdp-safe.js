@@ -68,8 +68,8 @@ const VOCABULARY_PATTERNS = CDP_MESSAGE_PATTERNS.filter((pattern) =>
   /^\((username|surname|street|address|postalcode)\|/.test(pattern.source)
 )
 
-const EMAIL =
-  /(?<![A-Za-z0-9+_.-])[A-Za-z0-9+_.-]+@(?:[A-Za-z0-9-]+\.){1,20}[A-Za-z]{2,24}/g
+// Bounded quantifiers keep the match linear (no super-linear backtracking).
+const EMAIL = /[\w+.-]{1,64}@[\w-]{1,63}\.[\w.-]{1,253}/g
 const UK_PHONES = [/\b0[1-9]\d{9,10}\b/g, /\+44\s?7\d{3}\s?\d{6}\b/g]
 const IDENTIFIER_CHAR = /[A-Za-z0-9_-]/
 const KEY_VALUE_FOLLOWS = /^["']?\s*[=:]/
