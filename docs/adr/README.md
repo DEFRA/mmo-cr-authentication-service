@@ -22,3 +22,4 @@ using the next sequential number.
 
 - [0001 — Remove MongoDB from server bootstrap](./0001-remove-mongodb-from-server-bootstrap.md)
 - [0002 — Structured traceable log message format](./0002-structured-traceable-log-message-format.md)
+- [0003 — CDP-safe log messages and personal data redaction](./0003-cdp-safe-log-messages.md)

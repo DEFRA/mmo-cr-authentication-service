@@ -47,3 +47,6 @@ request/response bodies or raw error messages from auth/HTTP libraries. Log reas
 ### Compliance & Governance
 
 - None — fully compliant. This service does not log the Catch Record reference, so no exception is required.
+
+See [ADR 0003](./0003-cdp-safe-log-messages.md) for how messages are kept safe from CDP log obfuscation and how
+personal data is redacted from errors.

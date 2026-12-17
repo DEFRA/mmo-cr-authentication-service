@@ -226,3 +226,12 @@ recommended). The `REFERENCE` token is omitted when unknown.
 
 Never log tokens, authorisation codes, secrets, Authorization headers, JWT claims, user ids, emails or request
 bodies. See [ADR 0002](docs/adr/0002-structured-traceable-log-message-format.md).
+
+Messages are made safe from CDP's log obfuscation, so they reach OpenSearch intact
+([ADR 0003](docs/adr/0003-cdp-safe-log-messages.md)):
+
+- Avoid these words in tokens and data keys: `user`, `name`, `address`, `street`, `postcode`, `pass`, `card`,
+  `registration`, `driving`, `passport` and `birth`.
+- Values we cannot rename are de-vowelled where CDP would mask them (`USER_CREATED` becomes `USR_CREATED`).
+- Email addresses and UK phone numbers are redacted.
+- MongoDB driver errors are logged with their name and code only.
