@@ -22,6 +22,7 @@ Core delivery platform Node.js Backend Template.
   - [Docker Compose](#docker-compose)
   - [Dependabot](#dependabot)
   - [SonarCloud](#sonarcloud)
+- [Logging](#logging)
 - [Licence](#licence)
   - [About the licence](#about-the-licence)
 
@@ -186,24 +187,6 @@ the [.github/example.dependabot.yml](.github/example.dependabot.yml) to `.github
 
 Instructions for setting up SonarCloud can be found in [sonar-project.properties](./sonar-project.properties)
 
-## Licence
-
-THIS INFORMATION IS LICENSED UNDER THE CONDITIONS OF THE OPEN GOVERNMENT LICENCE found at:
-
-<http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3>
-
-The following attribution statement MUST be cited in your products and applications when using this information.
-
-> Contains public sector information licensed under the Open Government license v3
-
-### About the licence
-
-The Open Government Licence (OGL) was developed by the Controller of Her Majesty's Stationery Office (HMSO) to enable
-information providers in the public sector to license the use and re-use of their information under a common open
-licence.
-
-It is designed to encourage use and re-use of information freely and flexibly, with only a few conditions.
-
 ## Logging
 
 Every JS file logs through `src/common/helpers/logging/trace-log.js` (`logInfo`, `logWarn`, `logDebug`,
@@ -225,13 +208,33 @@ Journey, entity and message tokens are free-form literal strings chosen per func
 recommended). The `REFERENCE` token is omitted when unknown.
 
 Never log tokens, authorisation codes, secrets, Authorization headers, JWT claims, user ids, emails or request
-bodies. See [ADR 0002](docs/adr/0002-structured-traceable-log-message-format.md).
+bodies.
 
-Messages are made safe from CDP's log obfuscation, so they reach OpenSearch intact
-([ADR 0003](docs/adr/0003-cdp-safe-log-messages.md)):
+The log structure `[JOURNEY][REFERENCE][ENTITY][JS_FUNCTION]` reaches OpenSearch exactly as written, and everything
+after it is masked for personal data first:
 
-- Avoid these words in tokens and data keys: `user`, `name`, `address`, `street`, `postcode`, `pass`, `card`,
-  `registration`, `driving`, `passport` and `birth`.
-- Values we cannot rename are de-vowelled where CDP would mask them (`USER_CREATED` becomes `USR_CREATED`).
-- Email addresses and UK phone numbers are redacted.
-- MongoDB driver errors are logged with their name and code only.
+- **Structure tokens** must not contain words the CDP log pipeline masks: `user`, `USER`, `username`, `name`, `Name`,
+  `NAME` (and surname/firstname/lastname), `address`, `street`, `postcode`, `pass` or `password`. Where a function name
+  contains one, log a clear alias instead (for example `credential` for `password`, `account` for `user`).
+  `src/common/helpers/logging/log-structure.cdp.test.js` fails the build if a token would be masked.
+- **MESSAGE and data** (and `error.message` / `error.stack` in `logError`) have email addresses, UK phone numbers,
+  postcodes, National Insurance numbers, bearer tokens/JWTs, URI credentials and MongoDB duplicate-key values masked
+  by `pii-mask.js`, then go through the CDP pipeline as they are. CDP may mask further words there; that is expected.
+
+## Licence
+
+THIS INFORMATION IS LICENSED UNDER THE CONDITIONS OF THE OPEN GOVERNMENT LICENCE found at:
+
+<http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3>
+
+The following attribution statement MUST be cited in your products and applications when using this information.
+
+> Contains public sector information licensed under the Open Government license v3
+
+### About the licence
+
+The Open Government Licence (OGL) was developed by the Controller of Her Majesty's Stationery Office (HMSO) to enable
+information providers in the public sector to license the use and re-use of their information under a common open
+licence.
+
+It is designed to encourage use and re-use of information freely and flexibly, with only a few conditions.
