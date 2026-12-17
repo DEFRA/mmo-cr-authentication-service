@@ -1,11 +1,16 @@
 describe('#validate route', () => {
   let server
+  let debugSpy
 
   beforeAll(async () => {
-    // Dynamic import needed due to config being updated by vitest-mongodb
     const { createServer } = await import('#/server.js')
 
     server = await createServer()
+    server.ext('onRequest', (request, h) => {
+      vi.spyOn(request.logger, 'isLevelEnabled').mockReturnValue(true)
+      debugSpy = vi.spyOn(request.logger, 'debug').mockImplementation(() => {})
+      return h.continue
+    })
     await server.initialize()
   })
 
@@ -60,6 +65,31 @@ describe('#validate route', () => {
       })
     }
   )
+
+  test('Should log the validate debug message without the Bearer token', async () => {
+    await server.inject({
+      method: 'POST',
+      url: '/validate',
+      headers: { authorization: 'Bearer secret-token-value' }
+    })
+
+    expect(debugSpy).toHaveBeenCalledWith(
+      '[AUTHENTICATION][TOKEN-VALIDATION][validate][SUCCESS][{"statusCode":200,"stub":true}]'
+    )
+    expect(JSON.stringify(debugSpy.mock.calls)).not.toContain(
+      'secret-token-value'
+    )
+  })
+
+  test('Should return 400 when the authorization header is empty', async () => {
+    const { statusCode } = await server.inject({
+      method: 'POST',
+      url: '/validate',
+      headers: { authorization: '' }
+    })
+
+    expect(statusCode).toBe(400)
+  })
 
   test('Should echo x-cdp-request-id back as a response header when supplied', async () => {
     const { headers } = await server.inject({

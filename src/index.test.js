@@ -21,15 +21,18 @@ describe('#index', () => {
       .find((listener) => !before.includes(listener))
     const error = new Error('boom')
 
-    handler(error)
+    try {
+      handler(error)
 
-    expect(mockLogger.error).toHaveBeenCalledWith(
-      { err: error },
-      expect.stringContaining(
-        '[SERVICE-LIFECYCLE][PROCESS][unhandledRejection][FAILURE]'
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        { err: expect.objectContaining({ message: 'boom' }) },
+        expect.stringContaining(
+          '[SERVICE-LIFECYCLE][PROCESS][unhandledRejection][FAILURE]'
+        )
       )
-    )
-    expect(process.exitCode).toBe(1)
-    process.removeListener('unhandledRejection', handler)
+      expect(process.exitCode).toBe(1)
+    } finally {
+      process.removeListener('unhandledRejection', handler)
+    }
   })
 })
